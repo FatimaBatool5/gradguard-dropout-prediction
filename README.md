@@ -1,3 +1,8 @@
+# GradGuard
+Spot the risk. Save the future.
+
+Live website: https://gradguard.ai.studio
+(Predictions work only while the Colab server is running.)
 # Student Dropout Early-Warning System
 
 Predicts dropout risk after semester 1.
