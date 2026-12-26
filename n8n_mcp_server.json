@@ -1,0 +1,54 @@
+{
+  "name": "GradGuard MCP Server",
+  "nodes": [
+    {
+      "id": "s1",
+      "name": "MCP Server Trigger",
+      "type": "@n8n/n8n-nodes-langchain.mcpTrigger",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "gradguard-mcp",
+      "parameters": {
+        "authentication": "headerAuth",
+        "path": "gradguard-mcp"
+      }
+    },
+    {
+      "id": "s2",
+      "name": "predict_dropout",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        220
+      ],
+      "parameters": {
+        "toolDescription": "Predict a student's dropout risk after semester 1",
+        "method": "POST",
+        "url": "PASTE_PREDICT_URL",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { course: $fromAI('course','program code','number'), daytime_attendance: $fromAI('daytime_attendance','1 or 0','number'), previous_grade: $fromAI('previous_grade','0 to 200','number'), admission_grade: $fromAI('admission_grade','0 to 200','number'), age: $fromAI('age','age at enrollment','number'), scholarship_holder: $fromAI('scholarship_holder','1 or 0','number'), fees_up_to_date: $fromAI('fees_up_to_date','1 or 0','number'), debtor: $fromAI('debtor','1 or 0','number'), units_enrolled: $fromAI('units_enrolled','courses enrolled','number'), units_evaluations: $fromAI('units_evaluations','evaluations taken','number'), units_approved: $fromAI('units_approved','courses passed','number'), sem1_grade: $fromAI('sem1_grade','0 to 20','number') } }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "predict_dropout": {
+      "ai_tool": [
+        [
+          {
+            "node": "MCP Server Trigger",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
