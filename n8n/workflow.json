@@ -1,0 +1,96 @@
+{
+  "name": "Student Dropout MCP",
+  "nodes": [
+    {
+      "id": "a1",
+      "name": "Start",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "a2",
+      "name": "Predict via MCP",
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "serverTransport": "httpStreamable",
+        "endpointUrl": "https://REPLACE-ME.trycloudflare.com/mcp",
+        "authentication": "headerAuth",
+        "tool": {
+          "__rl": true,
+          "mode": "id",
+          "value": "predict_dropout"
+        },
+        "inputMode": "json",
+        "jsonInput": "{\n  \"course\": 9500,\n  \"daytime_attendance\": 1,\n  \"previous_grade\": 130,\n  \"admission_grade\": 125,\n  \"age\": 20,\n  \"scholarship_holder\": 0,\n  \"fees_up_to_date\": 0,\n  \"debtor\": 1,\n  \"units_enrolled\": 7,\n  \"units_evaluations\": 8,\n  \"units_approved\": 2,\n  \"sem1_grade\": 10.5\n}",
+        "options": {}
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "a3",
+      "name": "Result",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        520,
+        -80
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "a4",
+      "name": "Error",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        520,
+        120
+      ],
+      "parameters": {}
+    }
+  ],
+  "connections": {
+    "Start": {
+      "main": [
+        [
+          {
+            "node": "Predict via MCP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Predict via MCP": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

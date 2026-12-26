@@ -1,0 +1,9 @@
+ucimlrepo
+pandas
+scikit-learn
+joblib
+matplotlib
+fastapi
+uvicorn
+httpx
+mcp>=1.27,<2
