@@ -1,0 +1,283 @@
+{
+  "name": "Dropout Website (Prediction + Chatbot)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "predict",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "ae486383-57c7-40b4-a826-776edcd5b9a9",
+      "name": "Website Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        80
+      ],
+      "webhookId": "d669a78b-84b2-4bfe-9de9-b73684c3c370"
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://tom-fatimabatool.app.n8n.cloud/mcp/f033cc91-dd55-4997-8e22-725c805d73d8",
+        "authentication": "headerAuth",
+        "tool": {
+          "__rl": true,
+          "mode": "id",
+          "value": "predict_dropout"
+        },
+        "inputMode": "json",
+        "jsonInput": "={{ JSON.stringify($json.body) }}",
+        "options": {}
+      },
+      "id": "2776b89f-3a07-4b21-b54a-2a463b5d896d",
+      "name": "Predict via MCP",
+      "type": "@n8n/n8n-nodes-langchain.mcpClient",
+      "typeVersion": 1.1,
+      "position": [
+        256,
+        80
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "P3YFYBDv9ebUsIl8",
+          "name": "Header Auth account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"error\": \"Prediction failed. Check inputs and server.\" } }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "64a2c7d5-f751-4be3-87b8-946f1f1aadd8",
+      "name": "Send Error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        768,
+        176
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = JSON.stringify($input.all().map(i => i.json))\n  .replace(/\\\\+n/g, ' ')\n  .replace(/\\\\/g, '');\n\nconst get = key => (s.match(new RegExp('\"' + key + '\"\\\\s*:\\\\s*\"?([^\",}\\\\]]+)')) || [])[1];\n\nconst probability = get('dropout_probability');\nif (probability === undefined) {\n  throw new Error('Server ka jawab: ' + s.slice(0, 500));\n}\n\nreturn [{ json: { structuredContent: {\n  prediction: get('prediction'),\n  dropout_probability: Number(probability),\n  risk_level: get('risk_level'),\n  note: 'Use only to offer support, not to penalize.'\n} } }];"
+      },
+      "id": "7857a4be-d960-4725-90ef-fbecc9ee7d51",
+      "name": "Code in JavaScript",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        -16
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json.structuredContent }}",
+        "options": {}
+      },
+      "id": "541b2fa4-e3bb-4d44-b000-80b039c8d541",
+      "name": "Send Result",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        768,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "id": "907128c4-0d2d-4aa7-9757-d56ee2b30864",
+      "name": "Website Chat",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        416
+      ],
+      "webhookId": "6983142b-869d-4ec9-844e-b5abd0e6fccf"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You help academic advisors. For any dropout risk question use the predict_dropout tool and never invent a prediction. It needs: course, daytime_attendance, previous_grade, admission_grade, age, scholarship_holder, fees_up_to_date, debtor, units_enrolled, units_evaluations, units_approved, sem1_grade. Ask for any missing value. Reply in the user's language. Results are only for offering support."
+        }
+      },
+      "id": "b60c828c-8224-4919-85ed-58655f2ce8aa",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        256,
+        416
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "id": "d70975d7-2095-42d4-bff8-ff2b6fefd190",
+      "name": "Gemini Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        176,
+        640
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "4ikKZnLjRkfWl7pV",
+          "name": "Google Gemini account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "d3614bae-3fdf-4deb-a662-5fd02492ff0a",
+      "name": "Chat Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        336,
+        640
+      ]
+    },
+    {
+      "parameters": {
+        "endpointUrl": "https://tom-fatimabatool.app.n8n.cloud/mcp/f033cc91-dd55-4997-8e22-725c805d73d8",
+        "authentication": "headerAuth",
+        "options": {}
+      },
+      "id": "1b00c3a0-f8e4-4d3b-9d23-3c196dab91b3",
+      "name": "MCP Tools",
+      "type": "@n8n/n8n-nodes-langchain.mcpClientTool",
+      "typeVersion": 1.2,
+      "position": [
+        496,
+        640
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "P3YFYBDv9ebUsIl8",
+          "name": "Header Auth account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Website Webhook": {
+      "main": [
+        [
+          {
+            "node": "Predict via MCP",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Predict via MCP": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Website Chat": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "MCP Tools": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "02c00021-25cd-4a25-b0a8-9c8393e8a9c3",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "01c2feab348f351de02cbcc74193b9471d7a4c711263c002c6cd3e8533068da3"
+  },
+  "nodeGroups": [],
+  "id": "0X84jATEhL0ZFf7T",
+  "tags": []
+}
