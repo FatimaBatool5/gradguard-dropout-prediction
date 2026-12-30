@@ -19,7 +19,7 @@ Python, scikit-learn, FastAPI, Google Colab, Cloudflare Tunnel, n8n, Google Gemi
 - api/main.py: FastAPI prediction service
 - GradGuard.ipynb: Colab notebook used to run the system
 - n8n_mcp_server.json: MCP server built in n8n
-- n8n/: website and test workflows
+- - n8n/: website workflow
 - mcp_server/server.py and test_mcp.py: earlier Python version of the MCP server, with its test
 - dataset/data.csv: raw data
 
